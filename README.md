@@ -2,6 +2,8 @@
 
 A content-based movie recommendation system built with Python, Scikit-learn, and Streamlit. It analyzes movie plot overviews using TF-IDF vectorization and cosine similarity to recommend the top 5 most similar movies.
 
+**🚀 Live Demo:** https://movie-recommendation-system-bkrl.onrender.com/
+
 ## 📊 Dataset
 - **Name:** TMDB 10000 Movies Dataset
 - **Source:** [Kaggle — TMDB 10000 Movies Dataset](https://www.kaggle.com/datasets/nagrajdesai/latest-10000-movies-dataset-from-tmdb)
