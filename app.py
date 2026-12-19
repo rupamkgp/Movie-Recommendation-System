@@ -1,37 +1,35 @@
-import streamlit as st
-import pandas as pd
+import csv
 import joblib
-from sklearn.metrics.pairwise import cosine_similarity
+import numpy as np
+import streamlit as st
 
-st.set_page_config(page_title='Movie Recommender',page_icon='🎬',layout="centered")
+st.set_page_config(page_title='Movie Recommender', page_icon='🎬', layout="centered")
 
 
 @st.cache_resource
 def load_data():
-    df = pd.read_csv("Movies_dataset_ct.csv", usecols=["title"])
-    X = joblib.load("tfidf_matrix.joblib")
-    return df, X
+    with open("Movies_dataset_ct.csv", newline="", encoding="utf-8") as f:
+        titles = [row["title"] for row in csv.DictReader(f)]
+    X = joblib.load("tfidf_matrix.joblib").astype(np.float32)
+    return titles, X
 
-df, X = load_data()
+
+titles, X = load_data()
 
 
 def recommend(movie, top_n=5):
-    idx = df[df["title"] == movie].index[0]
-    sim_scores = cosine_similarity(X[idx], X).ravel()
-    scores = sorted(
-        enumerate(sim_scores),
-        key=lambda x: x[1],
-        reverse=True
-    )
+    idx = titles.index(movie)
+    sim_scores = X.dot(X[idx].T).toarray().ravel()
+    top_indices = np.argsort(sim_scores)[::-1]
 
     recommendations = []
     seen = {movie}
-    for i, score in scores:
+    for i in top_indices:
         if i == idx:
             continue
-        title = df.iloc[i]["title"]
-        if title not in seen:
-            recommendations.append((title, score))
+        title = titles[i]
+        if title and title not in seen:
+            recommendations.append((title, float(sim_scores[i])))
             seen.add(title)
         if len(recommendations) == top_n:
             break
@@ -40,7 +38,7 @@ def recommend(movie, top_n=5):
 st.title("🎬 Movie Recommendation System")
 st.write("Select a movie to get similar recommendations based on plot overview.")
 
-movie_list = sorted(df["title"].dropna().unique().tolist())
+movie_list = sorted({t for t in titles if t})
 selected_movie = st.selectbox("Choose a movie:", movie_list)
 
 if st.button("Recommend"):
