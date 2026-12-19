@@ -7,27 +7,28 @@ st.set_page_config(page_title='Movie Recommender',page_icon='🎬',layout="cente
 
 
 @st.cache_resource
-def load_data_and_similarity():
-    df = pd.read_csv("Movies_dataset_ct.csv")
+def load_data():
+    df = pd.read_csv("Movies_dataset_ct.csv", usecols=["title"])
     X = joblib.load("tfidf_matrix.joblib")
-    similarity = cosine_similarity(X, X)
-    return df, similarity
+    return df, X
 
-df, similarity = load_data_and_similarity()
+df, X = load_data()
 
 
 def recommend(movie, top_n=5):
     idx = df[df["title"] == movie].index[0]
+    sim_scores = cosine_similarity(X[idx], X).ravel()
     scores = sorted(
-        enumerate(similarity[idx]),
+        enumerate(sim_scores),
         key=lambda x: x[1],
         reverse=True
-    )[1:]
-
+    )
 
     recommendations = []
     seen = {movie}
     for i, score in scores:
+        if i == idx:
+            continue
         title = df.iloc[i]["title"]
         if title not in seen:
             recommendations.append((title, score))
